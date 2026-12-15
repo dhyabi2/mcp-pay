@@ -50,6 +50,14 @@ pub fn validate_manifest(value: &Value) -> Result<(), ValidationError> {
         });
     }
 
+    // Validate pricing is an object, as in the schema
+    if !obj.get("pricing").is_some_and(Value::is_object) {
+        return Err(ValidationError::InvalidValue {
+            field: "pricing".into(),
+            reason: "Must be an object".into(),
+        });
+    }
+
     // Validate accepts is an array
     if !obj.get("accepts").map(|v| v.is_array()).unwrap_or(false) {
         return Err(ValidationError::InvalidValue {
@@ -93,18 +101,23 @@ fn validate_payment_rail(rail: &Value, index: usize) -> Result<(), ValidationErr
         )));
     }
 
-    // Validate rail type
-    if let Some(rail_type) = obj.get("rail").and_then(|v| v.as_str()) {
-        let valid_types = ["x402", "mpp", "lightning", "card", "ach", "custom"];
-        if !valid_types.contains(&rail_type) {
-            return Err(ValidationError::InvalidValue {
+    // Validate rail type: a string naming a known rail, as in the schema
+    let valid_types = ["x402", "mpp", "lightning", "card", "ach", "custom"];
+    let rail_type =
+        obj.get("rail")
+            .and_then(Value::as_str)
+            .ok_or_else(|| ValidationError::InvalidValue {
                 field: format!("accepts[{}].rail", index),
-                reason: format!(
-                    "Unknown rail type '{}'. Valid types: {:?}",
-                    rail_type, valid_types
-                ),
-            });
-        }
+                reason: format!("Rail type must be a string. Valid types: {:?}", valid_types),
+            })?;
+    if !valid_types.contains(&rail_type) {
+        return Err(ValidationError::InvalidValue {
+            field: format!("accepts[{}].rail", index),
+            reason: format!(
+                "Unknown rail type '{}'. Valid types: {:?}",
+                rail_type, valid_types
+            ),
+        });
     }
 
     Ok(())
@@ -260,6 +273,51 @@ mod tests {
                 "{version}: {err}"
             );
             assert!(validate_with_schema(&json).is_err(), "{version}");
+        }
+    }
+
+    #[test]
+    fn test_non_string_rail_is_rejected() {
+        for rail in [
+            serde_json::json!(5),
+            serde_json::json!(null),
+            serde_json::json!(true),
+            serde_json::json!(["x402"]),
+            serde_json::json!({"type": "x402"}),
+        ] {
+            let json = serde_json::json!({
+                "mcp_pay": "0.1",
+                "pricing": {},
+                "accepts": [{"rail": "x402"}, {"rail": rail.clone()}]
+            });
+            let err = validate_manifest(&json).unwrap_err();
+            assert!(
+                matches!(&err, ValidationError::InvalidValue { field, .. } if field == "accepts[1].rail"),
+                "{rail}: {err}"
+            );
+            assert!(validate_with_schema(&json).is_err(), "{rail}");
+        }
+    }
+
+    #[test]
+    fn test_non_object_pricing_is_rejected() {
+        for pricing in [
+            serde_json::json!(5),
+            serde_json::json!([]),
+            serde_json::json!("free"),
+            serde_json::json!(null),
+        ] {
+            let json = serde_json::json!({
+                "mcp_pay": "0.1",
+                "pricing": pricing.clone(),
+                "accepts": []
+            });
+            let err = validate_manifest(&json).unwrap_err();
+            assert!(
+                matches!(&err, ValidationError::InvalidValue { field, .. } if field == "pricing"),
+                "{pricing}: {err}"
+            );
+            assert!(validate_with_schema(&json).is_err(), "{pricing}");
         }
     }
 }
