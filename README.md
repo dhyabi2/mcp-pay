@@ -34,7 +34,7 @@ git clone https://github.com/neul-labs/mcp-pay
 cd mcp-pay
 cargo build --release
 
-# Configure (optional)
+# Configure (PAY_TO_ADDRESS is required)
 export PAY_TO_ADDRESS=0x1234567890abcdef1234567890abcdef12345678
 export HTTP_ADDR=127.0.0.1:3000
 
@@ -137,11 +137,11 @@ let json = serde_json::to_string_pretty(&manifest)?;
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `HTTP_ADDR` | `127.0.0.1:3000` | Server bind address |
-| `PAY_TO_ADDRESS` | `0x0...` | Payment recipient |
+| `PAY_TO_ADDRESS` | required | Payment recipient: `0x` + 40 hex characters. The zero address is refused unless `ALLOW_ZERO_PAY_TO=1` |
 | `X402_FACILITATOR` | `https://x402.org/facilitator` | x402 facilitator URL |
 | `NETWORK` | `eip155:8453` | Chain ID (Base) |
 | `ASSET` | `USDC` | Payment asset |
-| `PRICE_PER_CALL` | `0.003` | Price in USD |
+| `PRICE_PER_CALL` | `0.003` | Price in USD, a positive decimal |
 
 ## Payment Flow
 

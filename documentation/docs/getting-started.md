@@ -26,13 +26,16 @@ The workspace contains three crates:
 
 ## Configure
 
-The server reads configuration from environment variables. All have defaults,
-so you can start with none set.
+The server reads configuration from environment variables. `PAY_TO_ADDRESS`
+is required; the others have defaults. The server refuses to start if
+`PAY_TO_ADDRESS` is missing, is not a `0x` address with 40 hex characters, or
+is the zero address (set `ALLOW_ZERO_PAY_TO=1` to allow it for a local demo),
+or if `PRICE_PER_CALL` is not a positive decimal.
 
 | Variable          | Default                            | Description                  |
 |-------------------|------------------------------------|------------------------------|
 | `HTTP_ADDR`       | `127.0.0.1:3000`                   | Server bind address          |
-| `PAY_TO_ADDRESS`  | `0x0000...0000`                    | Payment recipient            |
+| `PAY_TO_ADDRESS`  | required                           | Payment recipient            |
 | `X402_FACILITATOR`| `https://x402.org/facilitator`     | x402 facilitator URL         |
 | `NETWORK`         | `eip155:8453`                      | Chain ID (Base)              |
 | `ASSET`           | `USDC`                             | Payment asset                |
