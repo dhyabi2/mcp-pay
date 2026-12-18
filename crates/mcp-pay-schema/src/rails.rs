@@ -105,6 +105,21 @@ impl PaymentRail {
         }
     }
 
+    /// Create a Nano (XNO) payment rail
+    ///
+    /// Nano transfers are feeless and settle in about a second. On chain,
+    /// 1 XNO is 10^30 raw.
+    pub fn nano(pay_to: impl Into<String>) -> Self {
+        Self {
+            rail: RailType::Nano,
+            network: Some("nano".into()),
+            asset: Some("XNO".into()),
+            pay_to: Some(pay_to.into()),
+            priority: 4,
+            ..Default::default()
+        }
+    }
+
     /// Create a card payment rail via Stripe
     pub fn stripe(checkout_url: impl Into<String>) -> Self {
         Self {
@@ -143,6 +158,8 @@ pub enum RailType {
     Card,
     /// ACH bank transfer
     Ach,
+    /// Nano (XNO), feeless block-lattice transfers
+    Nano,
     /// Custom/vendor-specific rail
     Custom,
 }
@@ -155,6 +172,7 @@ impl std::fmt::Display for RailType {
             RailType::Lightning => write!(f, "lightning"),
             RailType::Card => write!(f, "card"),
             RailType::Ach => write!(f, "ach"),
+            RailType::Nano => write!(f, "nano"),
             RailType::Custom => write!(f, "custom"),
         }
     }
@@ -178,6 +196,30 @@ mod tests {
         let rail = PaymentRail::lightning("lnurl1dp68gurn8ghj7...");
         assert_eq!(rail.rail, RailType::Lightning);
         assert!(rail.lnurl.is_some());
+    }
+
+    #[test]
+    fn test_nano_rail() {
+        let rail =
+            PaymentRail::nano("nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3");
+        let json = serde_json::to_string(&rail).unwrap();
+        assert!(json.contains("\"rail\":\"nano\""));
+        assert!(json.contains("\"network\":\"nano\""));
+        assert!(json.contains("\"asset\":\"XNO\""));
+
+        let back: PaymentRail = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.rail, RailType::Nano);
+        assert_eq!(back.pay_to, rail.pay_to);
+    }
+
+    #[test]
+    fn test_nano_rail_type_serde() {
+        assert_eq!(serde_json::to_string(&RailType::Nano).unwrap(), "\"nano\"");
+        assert_eq!(
+            serde_json::from_str::<RailType>("\"nano\"").unwrap(),
+            RailType::Nano
+        );
+        assert_eq!(RailType::Nano.to_string(), "nano");
     }
 
     #[test]

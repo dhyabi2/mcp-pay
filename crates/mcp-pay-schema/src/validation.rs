@@ -102,7 +102,7 @@ fn validate_payment_rail(rail: &Value, index: usize) -> Result<(), ValidationErr
     }
 
     // Validate rail type: a string naming a known rail, as in the schema
-    let valid_types = ["x402", "mpp", "lightning", "card", "ach", "custom"];
+    let valid_types = ["x402", "mpp", "lightning", "card", "ach", "nano", "custom"];
     let rail_type =
         obj.get("rail")
             .and_then(Value::as_str)
@@ -148,7 +148,7 @@ pub fn create_validator() -> Result<Validator, ValidationError> {
                     "properties": {
                         "rail": {
                             "type": "string",
-                            "enum": ["x402", "mpp", "lightning", "card", "ach", "custom"]
+                            "enum": ["x402", "mpp", "lightning", "card", "ach", "nano", "custom"]
                         }
                     }
                 }
@@ -190,6 +190,25 @@ mod tests {
         });
 
         assert!(validate_manifest(&json).is_ok());
+    }
+
+    #[test]
+    fn test_nano_rail_manifest() {
+        let json = serde_json::json!({
+            "mcp_pay": "0.1",
+            "pricing": {},
+            "accepts": [
+                {
+                    "rail": "nano",
+                    "network": "nano",
+                    "asset": "XNO",
+                    "pay_to": "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+                }
+            ]
+        });
+
+        assert!(validate_manifest(&json).is_ok());
+        assert!(validate_with_schema(&json).is_ok());
     }
 
     #[test]

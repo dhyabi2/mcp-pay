@@ -90,7 +90,7 @@ At least one of `default`, `tools`, `resources`, or `prompts` MUST be present.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `rail` | string | Yes | One of: `x402`, `mpp`, `lightning`, `card`, `ach`, `custom` |
+| `rail` | string | Yes | One of: `x402`, `mpp`, `lightning`, `card`, `ach`, `nano`, `custom` |
 | `network` | string | No | CAIP-2 chain ID or network name |
 | `asset` | string | No | Token/asset (e.g., "USDC") |
 | `contract` | string | No | Token contract address |

@@ -169,13 +169,13 @@
       "properties": {
         "rail": {
           "type": "string",
-          "enum": ["x402", "mpp", "lightning", "card", "ach", "custom"],
+          "enum": ["x402", "mpp", "lightning", "card", "ach", "nano", "custom"],
           "description": "Payment protocol type"
         },
         "network": {
           "type": "string",
           "description": "Network identifier (CAIP-2 for chains, or custom network name)",
-          "examples": ["eip155:8453", "solana:mainnet", "tempo", "bitcoin"]
+          "examples": ["eip155:8453", "solana:mainnet", "tempo", "bitcoin", "nano"]
         },
         "asset": {
           "type": "string",

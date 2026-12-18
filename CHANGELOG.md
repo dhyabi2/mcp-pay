@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added
+
+- `mcp-pay-schema`: `RailType::Nano` (`"nano"`) and `PaymentRail::nano`, a
+  Nano (XNO) rail. Manifests may list it in `accepts`; the reference server
+  does not settle it.
+
 ### Changed
 
 - `mcp-pay-server`: x402 payments are now validated against the payment
